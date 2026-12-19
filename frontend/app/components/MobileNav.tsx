@@ -59,6 +59,8 @@ export default function MobileNav({
           )}
 
           <nav className="flex flex-col py-1">
+            <Link href="/" onClick={close} className="px-4 py-2.5 text-sm text-[var(--foreground)] hover:bg-[var(--border)] transition-colors">Analyzer</Link>
+            <Link href="/honeypot" onClick={close} className="px-4 py-2.5 text-sm text-[var(--foreground)] hover:bg-[var(--border)] transition-colors flex items-center gap-2"><span className="h-1.5 w-1.5 rounded-full bg-[var(--live)]" />Live attacks</Link>
             <Link href="/search" onClick={close} className="px-4 py-2.5 text-sm text-[var(--foreground)] hover:bg-[var(--border)] transition-colors">Search</Link>
             <Link href="/recent" onClick={close} className="px-4 py-2.5 text-sm text-[var(--foreground)] hover:bg-[var(--border)] transition-colors">Recent</Link>
             <Link href="/docs" onClick={close} className="px-4 py-2.5 text-sm text-[var(--foreground)] hover:bg-[var(--border)] transition-colors">Docs</Link>

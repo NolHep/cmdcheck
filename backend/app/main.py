@@ -58,6 +58,7 @@ from .url_extractor import extract_urls_from_analysis
 from .email import send_password_reset_email, send_verification_email, send_workspace_invite_email
 from .story import generate_story
 from . import threat_actors as threat_actors_mod
+from . import honeypot_feed
 from .users import hash_password, is_admin_email, verify_password
 from .virustotal import lookup_urls
 
@@ -492,6 +493,7 @@ async def lifespan(app: FastAPI):
 app = FastAPI(title="ShellHawk", version="0.1.0", lifespan=lifespan)
 app.state.limiter = limiter
 app.add_exception_handler(RateLimitExceeded, _rate_limit_exceeded_handler)
+app.include_router(honeypot_feed.router)
 
 
 @app.exception_handler(RequestValidationError)

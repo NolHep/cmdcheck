@@ -9,11 +9,13 @@ interface Workspace { id: string; name: string }
 export default function HomeContent({
   loggedIn = false,
   workspaces = [],
+  initialCommand = "",
 }: {
   loggedIn?: boolean;
   workspaces?: Workspace[];
+  initialCommand?: string;
 }) {
-  const [prefill, setPrefill] = useState("");
+  const [prefill, setPrefill] = useState(initialCommand);
 
   return (
     <>

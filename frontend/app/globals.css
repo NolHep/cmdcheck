@@ -1,18 +1,21 @@
 @import "tailwindcss";
 
-/* Dark mode is always on — analysts use dark mode. */
+/* Dark mode is always on: analysts use dark mode.
+   Token names are shared by every page, so the whole site follows this palette. */
 :root {
-  --background: #0d1117;
-  --foreground: #e6edf3;
-  --surface: #161b22;
-  --surface-raised: #1c2129;
-  --border: #30363d;
-  --border-subtle: #21262d;
-  --muted: #8b949e;
-  --accent: #58a6ff;
-  --accent-dim: rgba(88, 166, 255, 0.12);
+  --background: #07090d;
+  --foreground: #e8edf4;
+  --surface: #0d1219;
+  --surface-raised: #141b25;
+  --border: #212c3a;
+  --border-subtle: #171f2a;
+  --muted: #8d99ab;
+  --accent: #2ee6c5;
+  --accent-dim: rgba(46, 230, 197, 0.12);
   --danger: #f85149;
   --success: #3fb950;
+  --live: #2ee6c5;
+  --radius: 14px;
 }
 
 @theme inline {
@@ -22,18 +25,140 @@
   --color-border: var(--border);
   --color-muted: var(--muted);
   --color-accent: var(--accent);
-  --font-mono: ui-monospace, "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+  --font-mono: var(--font-jetbrains), ui-monospace, "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+  --font-display: var(--font-grotesk), system-ui, sans-serif;
+}
+
+html {
+  color-scheme: dark;
 }
 
 body {
-  background: var(--background);
+  background:
+    radial-gradient(1200px 520px at 50% -120px, rgba(46, 230, 197, 0.09), transparent 70%),
+    radial-gradient(900px 400px at 100% 0%, rgba(51, 140, 237, 0.06), transparent 70%),
+    var(--background);
+  background-attachment: fixed;
   color: var(--foreground);
-  font-family: system-ui, -apple-system, sans-serif;
+  font-family: var(--font-inter), system-ui, -apple-system, sans-serif;
   -webkit-font-smoothing: antialiased;
+}
+
+/* Faint grid behind everything: reads as "instrument panel" without noise. */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: -1;
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.025) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
+  background-size: 48px 48px;
+  mask-image: radial-gradient(ellipse at 50% 0%, black 30%, transparent 75%);
 }
 
 code, pre, .font-mono {
   font-family: var(--font-mono);
+}
+
+::selection {
+  background: rgba(46, 230, 197, 0.28);
+}
+
+.display {
+  font-family: var(--font-display);
+  font-weight: 600;
+  letter-spacing: -0.025em;
+  line-height: 1.08;
+}
+
+.eyebrow {
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  color: var(--accent);
+}
+
+.text-gradient {
+  background: linear-gradient(90deg, #2ee6c5, #6aabf1);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.card {
+  background: linear-gradient(180deg, rgba(20, 27, 37, 0.72), rgba(13, 18, 25, 0.72));
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  backdrop-filter: blur(6px);
+}
+
+.card-hover {
+  transition: border-color 0.2s, transform 0.2s;
+}
+.card-hover:hover {
+  border-color: rgba(46, 230, 197, 0.45);
+  transform: translateY(-1px);
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.25rem 0.6rem;
+  font-size: 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--foreground);
+  transition: border-color 0.15s;
+}
+a.chip:hover {
+  border-color: var(--accent);
+}
+
+.btn-primary {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.5rem 1rem;
+  border-radius: 10px;
+  background: var(--accent);
+  color: #04110e;
+  font-weight: 600;
+  font-size: 0.875rem;
+  transition: filter 0.15s, transform 0.1s;
+}
+.btn-primary:hover { filter: brightness(1.1); }
+.btn-primary:active { transform: scale(0.98); }
+
+.btn-ghost {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.45rem 0.9rem;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  color: var(--foreground);
+  font-size: 0.875rem;
+  transition: border-color 0.15s, background 0.15s;
+}
+.btn-ghost:hover {
+  border-color: var(--accent);
+  background: var(--accent-dim);
+}
+
+.nav-link {
+  position: relative;
+  font-size: 0.875rem;
+  color: var(--muted);
+  transition: color 0.15s;
+}
+.nav-link:hover {
+  color: var(--foreground);
 }
 
 .section-label {
@@ -51,12 +176,44 @@ code, pre, .font-mono {
   font-size: 0.8rem;
   background: var(--surface);
   border: 1px solid var(--border);
-  border-radius: 0.5rem;
+  border-radius: 0.6rem;
   padding: 0.875rem 1rem;
   white-space: pre-wrap;
   word-break: break-all;
   overflow-wrap: break-word;
   line-height: 1.6;
+}
+
+/* Honeypot map pings and feed rows */
+.hp-ping-ring {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: hp-ring 2.4s ease-out forwards;
+}
+.hp-ping-dot {
+  animation: hp-dot 6s ease-out forwards;
+}
+.hp-row {
+  animation: hp-row-in 0.45s ease-out;
+}
+@keyframes hp-ring {
+  0% { transform: scale(0.3); opacity: 1; }
+  100% { transform: scale(3.2); opacity: 0; }
+}
+@keyframes hp-dot {
+  0% { opacity: 1; }
+  70% { opacity: 0.9; }
+  100% { opacity: 0; }
+}
+@keyframes hp-row-in {
+  from { opacity: 0; transform: translateY(-6px); background: rgba(46, 230, 197, 0.08); }
+  to { opacity: 1; transform: none; background: transparent; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hp-ping-ring, .hp-row { animation: none; }
+  .hp-ping-ring { opacity: 0; }
+  .animate-ping { animation: none; }
 }
 
 /* Scrollbar */
