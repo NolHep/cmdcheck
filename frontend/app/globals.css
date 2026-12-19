@@ -205,9 +205,11 @@ a.chip:hover {
   70% { opacity: 0.9; }
   100% { opacity: 0; }
 }
+/* No opacity in the entry animation: if a browser never runs it (background tab,
+   paused rendering), rows must still be readable. */
 @keyframes hp-row-in {
-  from { opacity: 0; transform: translateY(-6px); background: rgba(46, 230, 197, 0.08); }
-  to { opacity: 1; transform: none; background: transparent; }
+  from { transform: translateY(-6px); background: rgba(46, 230, 197, 0.12); }
+  to { transform: none; background: transparent; }
 }
 
 @media (prefers-reduced-motion: reduce) {
