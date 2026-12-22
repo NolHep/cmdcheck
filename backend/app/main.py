@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import difflib
 import hashlib
+import ipaddress
 import os
 import secrets
 import time
@@ -410,13 +411,31 @@ _RATE_REGISTER = os.getenv("RATE_REGISTER", "20/hour")
 _RATE_FEEDBACK = os.getenv("RATE_FEEDBACK", "20/hour")
 _RATE_RESEND = os.getenv("RATE_RESEND", "10/hour")
 
-def _real_ip(request: Request) -> str:
-    """Return the rightmost IP in X-Forwarded-For (set by the trusted proxy).
+# The Next.js frontend proxies browser calls (the site's CSP keeps browsers
+# same-origin), so they reach us from the frontend's address. It names the real
+# visitor in this header, which we believe only alongside the secret the two
+# services already share; without it the header is ignored.
+_CLIENT_IP_HEADER = "x-shellhawk-client-ip"
+_PROXY_SECRET_HEADER = "x-proxy-secret"
 
-    Railway/Vercel append the genuine client IP as the last entry.
-    Using the rightmost value prevents spoofing via a crafted first-hop header.
-    Falls back to the TCP connection IP when the header is absent.
+
+def _real_ip(request: Request) -> str:
+    """Rate-limit key: the visitor's IP.
+
+    A request from our own frontend carrying the shared secret names the
+    visitor in ``x-shellhawk-client-ip``. Otherwise, the rightmost IP in
+    X-Forwarded-For (Railway appends the genuine client IP as the last entry;
+    the rightmost value prevents spoofing via a crafted first-hop header),
+    falling back to the TCP connection IP when the header is absent.
     """
+    claimed = request.headers.get(_CLIENT_IP_HEADER, "").strip()
+    if claimed and _ADMIN_SECRET and secrets.compare_digest(
+        request.headers.get(_PROXY_SECRET_HEADER, ""), _ADMIN_SECRET
+    ):
+        try:
+            return str(ipaddress.ip_address(claimed))
+        except ValueError:
+            pass
     forwarded = request.headers.get("x-forwarded-for", "")
     if forwarded:
         return forwarded.split(",")[-1].strip()

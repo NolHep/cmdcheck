@@ -4,7 +4,6 @@ import { useState, Suspense } from "react";
 import { signIn } from "next-auth/react";
 import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
-import { apiBase } from "@/app/lib/api";
 
 function LoginForm() {
   const router = useRouter();
@@ -34,7 +33,7 @@ function LoginForm() {
     if (!result || result.error) {
       // Ask the backend directly to distinguish "wrong password" from "unverified email"
       try {
-        const check = await fetch(`${apiBase()}/auth/verify`, {
+        const check = await fetch("/api/backend/auth/verify", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ email, password }),
@@ -58,7 +57,7 @@ function LoginForm() {
   async function handleResend() {
     setResendStatus("sending");
     try {
-      const res = await fetch(`${apiBase()}/auth/resend-verification`, {
+      const res = await fetch("/api/backend/auth/resend-verification", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ email, password }),

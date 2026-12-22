@@ -1,6 +1,7 @@
 import NextAuth, { type DefaultSession } from "next-auth";
 import Credentials from "next-auth/providers/credentials";
 import { backendUrl } from "@/app/lib/api";
+import { proxyHeaders } from "@/app/lib/proxy";
 
 declare module "next-auth" {
   interface User {
@@ -21,13 +22,13 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         email: { label: "Email", type: "email" },
         password: { label: "Password", type: "password" },
       },
-      async authorize(credentials) {
+      async authorize(credentials, request) {
         if (!credentials?.email || !credentials?.password) return null;
         let res: Response;
         try {
           res = await fetch(`${backendUrl()}/auth/verify`, {
             method: "POST",
-            headers: { "Content-Type": "application/json" },
+            headers: proxyHeaders(request),
             body: JSON.stringify({
               email: credentials.email,
               password: credentials.password,

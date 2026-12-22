@@ -2,6 +2,7 @@ import { auth } from "@/auth";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { backendUrl } from "@/app/lib/api";
+import { proxyHeaders } from "@/app/lib/proxy";
 
 const AnalyzeBodySchema = z.object({
   command: z.string().min(1).max(65536),
@@ -35,7 +36,7 @@ export async function POST(request: Request): Promise<NextResponse> {
 
   const res = await fetch(`${backendUrl()}/analyze`, {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
+    headers: proxyHeaders(request),
     body: JSON.stringify({
       command,
       parent_process: parent_process ?? null,

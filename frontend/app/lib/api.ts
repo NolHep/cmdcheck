@@ -379,7 +379,9 @@ export async function getAnalysisCount(): Promise<number> {
 }
 
 export async function getRecentAnalyses(): Promise<RecentItem[]> {
-  const res = await fetchWithTimeout(`${apiBase()}/recent`, { cache: "no-store" });
+  // Browsers go through the same-origin gateway (CSP connect-src 'self').
+  const base = typeof window === "undefined" ? apiBase() : "/api/backend";
+  const res = await fetchWithTimeout(`${base}/recent`, { cache: "no-store" });
   if (!res.ok) throw new Error(`API error ${res.status}`);
   const data = await res.json();
   return z.array(RecentItemSchema).parse(data);
@@ -387,7 +389,7 @@ export async function getRecentAnalyses(): Promise<RecentItem[]> {
 
 export async function searchAnalyses(query: string): Promise<RecentItem[]> {
   const res = await fetchWithTimeout(
-    `${apiBase()}/search?q=${encodeURIComponent(query)}&limit=30`
+    `${typeof window === "undefined" ? apiBase() : "/api/backend"}/search?q=${encodeURIComponent(query)}&limit=30`
   );
   if (!res.ok) {
     const body = await res.json().catch(() => ({}));
